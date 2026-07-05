@@ -1,0 +1,26 @@
+# Ghostty configuration
+# Docs: https://ghostty.org/docs/config/reference
+# Reload: Ctrl+Shift+, after editing
+
+# Font — using the Nerd Font we installed in Step 1
+font-family = JetBrainsMono Nerd Font
+font-size = 13
+
+# Theme — built-in. Run `ghostty +list-themes` to browse alternatives.
+theme = Catppuccin Mocha
+
+# Visual polish
+window-padding-x = 8
+window-padding-y = 6
+window-decoration = true
+background-opacity = 0.96
+cursor-style = block
+cursor-style-blink = false
+
+# Behavior
+copy-on-select = true
+confirm-close-surface = false
+mouse-hide-while-typing = true
+
+# Scrollback (lines kept in memory for scrolling up)
+scrollback-limit = 100000

@@ -1,0 +1,92 @@
+# ~/.zshrc — Zsh interactive shell config
+# Reload after editing with:  source ~/.zshrc
+
+# ─── History ─────────────────────────────────────────────────────────────
+HISTFILE=~/.zsh_history
+HISTSIZE=50000                    # commands kept in memory for current session
+SAVEHIST=50000                    # commands persisted to HISTFILE on disk
+setopt HIST_IGNORE_ALL_DUPS       # if a command repeats, only keep the latest
+setopt HIST_REDUCE_BLANKS         # collapse whitespace before storing
+setopt SHARE_HISTORY              # all open zsh sessions share one history
+setopt INC_APPEND_HISTORY         # write each command immediately, not on exit
+
+# ─── Completion ──────────────────────────────────────────────────────────
+autoload -Uz compinit && compinit                            # init completion
+zstyle ':completion:*' menu select                            # arrow-key menus
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'    # case-insensitive
+
+# ─── zinit (plugin manager) ──────────────────────────────────────────────
+ZINIT_HOME="$HOME/.local/share/zinit/zinit.git"
+source "$ZINIT_HOME/zinit.zsh"
+
+# Core plugins — turn Zsh into a Fish-quality shell while staying Bash-compatible.
+# `zinit light` = load without tracking (faster than `zinit load`).
+zinit light zsh-users/zsh-completions          # extra completion definitions
+zinit light Aloxaf/fzf-tab                     # fzf-powered tab completion menu
+zinit light zsh-users/zsh-autosuggestions      # grey ghost-text suggestions from history
+zinit light zsh-users/zsh-syntax-highlighting  # colors commands as you type — LAST
+
+# ─── PATH ─────────────────────────────────────────────────────────────────
+# `typeset -U` = Unique array. Linking PATH (string) to `path` (array) makes
+# Zsh auto-dedupe entries when we prepend, so re-sourcing this file won't
+# stack duplicate paths.
+typeset -U path PATH
+path=("$HOME/.local/bin" "$HOME/.cargo/bin" "$HOME/.elan/bin" $path)
+
+# ─── Prompt: Starship ────────────────────────────────────────────────────
+# Reads ~/.config/starship.toml. Generated initially with: starship preset tokyo-night
+eval "$(starship init zsh)"
+
+# ─── fzf — Ctrl+R fuzzy history, Ctrl+T file picker, Alt+C dir picker ────
+source <(fzf --zsh)
+
+# ─── Aliases (Step 6) ────────────────────────────────────────────────────
+# Modern replacements — eza for ls, bat for cat, lazygit shortcut
+alias ls='eza --icons --git'
+alias ll='eza -la --icons --git --header'
+alias la='eza -la --icons --git'
+alias tree='eza --tree --icons'
+alias cat='bat --paging=never'    # bat auto-falls-back to plain cat when piped
+alias lg='lazygit'
+alias top='btop'
+
+# ─── mise — runtime version manager (Step 7) ─────────────────────────────
+# Auto-switches Node/Python/Ruby/Go versions based on .mise.toml in your CWD.
+# Pin a default with: mise use --global node@lts python@3.13
+eval "$(mise activate zsh)"
+
+# ─── pass helper (Step 8) ────────────────────────────────────────────────
+# Inject a stored password into an env var without leaking it to history.
+#   secret BRAVE_API_KEY api/brave-search
+#       → equivalent to:  export BRAVE_API_KEY="$(pass api/brave-search)"
+#   But typing the inline form would put the secret name into shell history;
+#   this wrapper keeps history clean.
+secret() { export "$1=$(pass "$2")"; }
+
+# ─── Safety: refuse `git init` in $HOME ──────────────────────────────────
+# Prevents the "lazygit asks 'create repo?' in ~ and you say y" footgun.
+# That would track every dotfile, ssh key, and ~/.password-store entry.
+git() {
+  if [[ "$PWD" == "$HOME" && "$1" == "init" ]]; then
+    echo "⚠️  Refusing to 'git init' in \$HOME. cd into a project dir first." >&2
+    return 1
+  fi
+  command git "$@"
+}
+
+# ─── IPv4-first DNS + paste-friendly comments ────────────────────────────
+# ISP gives no working global IPv6, so AAAA lookups hang. /etc/gai.conf already
+# raises the precedence of v4-mapped addresses (::ffff:0:0/96 → 100) for glibc
+# callers (curl, getent, Python). Node 17+ defaults to --dns-result-order=verbatim
+# and ignores gai.conf, so we override its DNS sort order here.
+export NODE_OPTIONS="--dns-result-order=ipv4first"
+
+# Allow `# foo` comments on interactive prompt — lets you paste annotated
+# snippets without zsh erroring on the `#`.
+setopt interactive_comments
+
+# ─── zoxide — `cd` learns from your history (must be near the end) ───────
+# zoxide registers a chpwd hook; loading it last ensures other hooks (mise,
+# starship) are already in place when zoxide wraps them.
+export _ZO_DOCTOR=0
+eval "$(zoxide init zsh --cmd cd)"

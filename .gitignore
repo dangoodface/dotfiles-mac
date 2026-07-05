@@ -1,0 +1,17 @@
+# Editor swaps & temp files
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Auto-backups
+*.bak
+
+# Local-only overrides
+*.local
+
+# Secrets material — should never land in here anyway
+*.secret
+*.private
+*.asc
+credentials*.json

@@ -1,0 +1,55 @@
+// ~/.config/zellij/layouts/math-team.kdl
+//
+// Two-tab layout. Each tab has two side-by-side Claude Code panes
+// auto-resuming their prior conversations.
+//
+// Boot from a bare terminal with:
+//   zellij --layout math-team
+//
+// Tab 1 — research:
+//   +-----------------------------+-----------------------------+
+//   |  prover                     |  math-researcher            |
+//   |  "Research EML function     |  "matrix-algebra-fundations"|
+//   |   as logical gate"          |                             |
+//   +-----------------------------+-----------------------------+
+//
+// Tab 2 — strategy:
+//   +-----------------------------+-----------------------------+
+//   |  research-strategist        |  strategist                 |
+//   |  "Chat while exploring      |  "strategist"               |
+//   |   math proofs and AI"       |                             |
+//   +-----------------------------+-----------------------------+
+//
+// Switch tabs with Alt+[ / Alt+] (or your Zellij keybinds).
+// Sessions live at ~/.claude/projects/-home-dangoodface/<id>.jsonl —
+// durable across reboots.
+
+layout {
+
+    tab name="research" {
+        pane split_direction="vertical" {
+            pane name="prover — Research EML function as logical gate" cwd="/home/dangoodface/math-team" {
+                command "claude"
+                args "--resume" "3b28b206-b654-4baf-9624-0febc0da56aa"
+            }
+            pane name="math-researcher — matrix-algebra-fundations" cwd="/home/dangoodface/math-team" {
+                command "claude"
+                args "--resume" "c4b62252-77c4-4dd1-bcb7-796a06cc3346"
+            }
+        }
+    }
+
+    tab name="strategy" {
+        pane split_direction="vertical" {
+            pane name="research-strategist — Chat while exploring math proofs and AI" cwd="/home/dangoodface/math-team" {
+                command "claude"
+                args "--resume" "ac633463-8d92-42ff-a3d3-d412846c602b"
+            }
+            pane name="strategist" cwd="/home/dangoodface/math-team" {
+                command "claude"
+                args "--resume" "466b05d6-b094-4412-be6f-18e2fe45883b"
+            }
+        }
+    }
+
+}
